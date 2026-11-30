@@ -580,3 +580,19 @@ body.presenting .filters, body.presenting .fclear { display: none; }
 
 /* ---------- print (report frame uses its own stylesheet) ---------- */
 @media print { .bg, .intro, .rail, .tabs-wrap, .drawer, .scrim { display: none !important; } }
+
+/* Partner logos (Schneider Electric + AVEVA) — transparent, rotated in the rail's free space */
+/* Header co-brand lockup: ZED WEST | Schneider Electric · AVEVA */
+.brand-lockup { display: flex; align-items: center; gap: clamp(14px, 1.6vw, 24px); min-width: 0; flex: none; }
+.hdr-partners { display: flex; align-items: center; gap: clamp(10px, 1.1vw, 16px); padding-left: clamp(14px, 1.6vw, 24px); border-left: 1px solid var(--line, rgba(0,0,0,.14)); height: clamp(30px, 4.6vh, 42px); }
+.hdr-partners img { display: block; width: auto; height: clamp(22px, 3.4vh, 32px); }
+.hdr-partners .pl-av { height: clamp(15px, 2.3vh, 22px); }
+body.narrow .hdr-partners img { height: 22px; } body.narrow .hdr-partners .pl-av { height: 15px; }
+@media (max-width: 760px) { .brand-lockup { flex-wrap: wrap; } .hdr-partners { padding-left: 0; border-left: 0; } }
+.intro-logos { position: absolute; top: 28px; right: 32px; z-index: 2; display: flex; align-items: center; gap: 14px; opacity: 0; animation: introIn 1.6s var(--ease) 1.2s forwards; }
+.intro-logos img { display: block; width: auto; height: clamp(22px, 4.4vh, 36px); filter: drop-shadow(0 2px 8px rgba(0, 0, 0, .55)); }
+.intro-logos .pl-av { height: clamp(16px, 3.1vh, 25px); }
+.intro-logos .pl-sep { width: 1px; height: clamp(20px, 3.6vh, 30px); background: rgba(255, 255, 255, .35); }
+.ph-r { max-width: 100%; }
+.seg-sm { flex-wrap: wrap; max-width: 100%; }
+.seg-sm button { padding: 4px 6px; font-size: 11px; }

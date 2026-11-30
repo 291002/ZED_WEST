@@ -466,7 +466,7 @@
       { ic: 'smile', l: 'Resident satisfaction', v: nf(a.csat, 1), u: '%', d: delta(a.csat, p?.csat, { mode: 'pp', goodUp: true }), sp: spk('csat'), open: 'open:kpi:csat' },
       { ic: 'star', l: 'Net Promoter Score', v: (Z.NPS[S.m] > 0 ? '+' : '') + Z.NPS[S.m], d: delta(Z.NPS[S.m], Z.NPS[S.m - 1], { mode: 'abs', goodUp: true }), sp: Z.NPS.slice(0, S.m + 1) },
       { ic: 'msg', l: 'Open complaints', v: openC, u: `of ${Z.COMPL_M[S.m]} this month`, d: delta(Z.COMPL_M[S.m], Z.COMPL_M[S.m - 1], { goodUp: false }), sp: Z.COMPL_M.slice(0, S.m + 1) },
-      { ic: 'clock', l: 'Avg service response', v: nf(resp, 1), u: 'hours', d: '<span class="delta">All channels, volume-weighted</span>' },
+      { ic: 'clock', l: 'Avg service response', v: nf(resp, 1), u: 'hours', d: '<span class="delta" title="All channels, volume-weighted">All channels, weighted</span>' },
       { ic: 'users', l: 'App active residents', v: Z.ENGAGE.appUsers, u: '%', d: delta(Z.ENGAGE.appUsers, Z.ENGAGE.appUsersPrev, { mode: 'pp', goodUp: true }) },
       { ic: 'check', l: 'First-call resolution', title: 'First-contact resolution', v: nf(fcr, 0), u: '%', d: '<span class="delta">Target 80%</span>' },
     ].map((k, i) => kpi({ ...k, i }));
@@ -568,7 +568,7 @@
           `<div class="ai-box" style="margin-top:auto">${ic('info')}<span>PDF uses the browser print dialog (choose <b>Save as PDF</b>). Excel exports a native .xlsx workbook with one sheet per section. Every export is stamped <b>Demo data</b>.</span></div>` })}
       ${panel({ st: at(2, 1, 2), i: 1, t: 'Preview — ' + REPORTS.find(r => r.id === S.rep).t, s: 'First page', r: `<button class="btn" data-act="xls:${S.rep}">${ic('xls')}Excel</button><button class="btn pri" data-act="pdf:${S.rep}">${ic('pdf')}PDF</button>`,
         b: `<div class="preview" id="preview"><style>#preview table{width:100%;border-collapse:collapse;font-size:11.5px}#preview th{text-align:left;font-size:10px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--line-2);padding:3px 6px}#preview td{border-bottom:1px solid var(--line);padding:3px 6px}#preview .n{text-align:right}#preview h1{font-size:20px;margin:0}#preview h2{font-size:14px;margin:12px 0 4px}#preview .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1.5px solid var(--ink);padding-bottom:6px}#preview .sub{color:var(--ink-3);font-size:11px}#preview .demo{font-size:10px;font-weight:700;color:var(--sage-ink);background:var(--sage-soft);padding:2px 8px;border-radius:99px;text-transform:uppercase;letter-spacing:.08em}#preview svg{max-width:100%;height:auto}#preview svg text{fill:var(--ink-3)}</style>${reportHTML(S.rep)}</div>` })}
-      ${panel({ st: at(2, 2), i: 2, t: 'Historical comparison', s: `${mn} · ${scopeName()} · 12 months`, r: seg('hist', Object.entries(MET).map(([k, v]) => [k, v[0]]), 'occRate'),
+      ${panel({ st: at(2, 2), i: 2, t: 'Historical comparison', s: `${mn} · ${scopeName()} · 12 months`, r: seg('hist', Object.entries(MET).map(([k, v]) => [k, v[0]]), 'occRate').replace('class="seg"', 'class="seg seg-sm"'),
         b: CH.xy({ labels: Z.MSHORT, tipLabel: (l, i) => Z.MONTHS[i], series: [{ name: mn, values: s.map(v => v == null ? null : +(+v).toFixed(1)), color: 'var(--s1)', kind: met === 'revenue' || met === 'kwh' || met === 'm3' ? 'bar' : 'area' }], fmt: fm, yFmt: met === 'revenue' ? v => nf(v / 1e6, 0) + 'M' : met === 'kwh' ? v => nf(v / 1e6, 1) + 'G' : undefined, yMax: ['occRate', 'collRate', 'csat'].includes(met) ? 100 : undefined, yMin: ['occRate', 'collRate', 'csat'].includes(met) ? 60 : undefined, height: 120, now: S.m, nowLabel: 'Selected', pick: i => openD('month', i) }) })}
       ${panel({ st: at(3, 2), i: 3, t: 'Period comparison by zone', s: `${mn}: ${MN(S.m)} vs 3 months earlier vs Dec 2025`,
         b: `<div class="tfit" style="flex:1;min-height:0;overflow:hidden"><table class="tbl compact"><thead><tr><th>Zone</th><th class="num">${Z.MSHORT[S.m]}</th><th class="num">vs −3 mo</th><th class="num">vs Dec</th></tr></thead><tbody>${[['', 'All zones']].concat(Z.ZONES.map(z => [z.id, z.id + ' · ' + z.name])).map(([z, n]) => { const [c, q, y] = comp(z); return `<tr${z ? ` class="click" data-act="zone:${z}"` : ''}><td><b>${n}</b></td><td class="num">${fm(c)}</td><td class="num">${chg(c, q)}</td><td class="num">${chg(c, y)}</td></tr>`; }).join('')}</tbody></table></div>` })}
@@ -844,11 +844,11 @@
     const minW = Math.min(W - 24, 1180); if (W - l - rr < minW) { const k = (W - minW) / (l + rr); l *= k; rr *= k; }
     t = Math.max(8, t); bt = Math.max(8, bt);
     r.setProperty('--fl', l + 'px'); r.setProperty('--fr', rr + 'px'); r.setProperty('--ft', t + 'px'); r.setProperty('--fb', bt + 'px');
-    const h = H - t - bt; document.body.classList.toggle('short', h < 760); document.body.classList.toggle('xshort', h < 640); document.body.classList.toggle('narrow', W - l - rr < 1320);
+    const h = H - t - bt; document.body.classList.toggle('short', h < 760); document.body.classList.toggle('xshort', h < 640); document.body.classList.toggle('narrow', W - l - rr < 1320); try { clock(); } catch (e) {}
   }
   fitFrame();
   let rT = 0; window.addEventListener('resize', () => { fitFrame(); clearTimeout(rT); rT = setTimeout(() => { placePill(); fitLists(); }, 150); });
-  const clock = () => { const d = new Date(); $('#clock').textContent = d.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }) + ' · ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); };
+  const clock = () => { const d = new Date(); const t = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), full = d.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }); const c = $('#clock'); c.title = full + ' · ' + t; c.textContent = document.body.classList.contains('narrow') ? t : d.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short' }) + ' · ' + t; };
 
   // ---------- boot ----------
   setTheme(LS.get('zedwest-theme') || 'day');
